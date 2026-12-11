@@ -220,6 +220,8 @@ server.flareSolverrTimeout = 60 # time in seconds
 server.flareSolverrSessionName = "suwayomi"
 server.flareSolverrSessionTtl = 15 # time in minutes
 server.flareSolverrAsResponseFallback = false
+server.flareSolverrAutoStartEnabled = false
+server.flareSolverrExecutablePath = ""
 ```
 - `server.flareSolverrEnabled = false` controls if Suwayomi attempts to connect to FlareSolverr if a CloudFlare challenge is detected.
 - `server.flareSolverrUrl = "http://localhost:8191"` sets the address where Suwayomi attempts to connect to FlareSolverr. The instance needs to run and be accessible from the server where Suwayomi is running for CloudFlare bypass to work.
@@ -227,6 +229,8 @@ server.flareSolverrAsResponseFallback = false
 - `server.flareSolverrSessionName = "suwayomi"` sets the session name that FlareSolverr should use. Tells FlareSolverr which set of cookies to use.
 - `server.flareSolverrSessionTtl = 15` sets the time for how long sessions in FlareSolverr should live in minutes. After this time, FlareSolverr will forget cookies.
 - `server.flareSolverrAsResponseFallback = false` allows Suwayomi to use the contents of the request that FlareSolverr received in case Suwayomi sees a CloudFlare challenge but FlareSolverr does not (which prevents it from solving the challenge).
+- `server.flareSolverrAutoStartEnabled = false` controls whether Suwayomi automatically starts a local FlareSolverr process when a Cloudflare challenge requires it and the configured service is not reachable.
+- `server.flareSolverrExecutablePath = ""` sets the path to the FlareSolverr executable used for automatic startup. Set this to the full executable path (for example, `C:/FlareSolverr/flaresolverr.exe`). Automatic startup only supports a FlareSolverr URL pointing to localhost.
 
 **Note:** Byparr is a popular alternative to FlareSolverr. It uses the same API schema as FlareSolverr, so you can also configure the address of a Byparr instance in `server.flareSolverrUrl`.
 
