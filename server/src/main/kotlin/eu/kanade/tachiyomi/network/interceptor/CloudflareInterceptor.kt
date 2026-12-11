@@ -321,6 +321,7 @@ object CFClearance {
         originalRequest: Request,
         onlyCookies: Boolean,
     ): FlareSolverResponse {
+        FlareSolverrProcessManager.ensureAvailable()
         val timeout = serverConfig.flareSolverrTimeout.value.seconds
         val socksProxy = buildSocksProxyUrl()
 
