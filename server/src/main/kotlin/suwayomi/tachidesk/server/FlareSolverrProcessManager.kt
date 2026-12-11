@@ -25,10 +25,10 @@ object FlareSolverrProcessManager {
 
         val uri =
             try {
-            URI(endpoint)
-        } catch (e: Exception) {
-            throw IOException("Invalid FlareSolverr URL: $endpoint", e)
-        }
+                URI(endpoint)
+            } catch (e: Exception) {
+                throw IOException("Invalid FlareSolverr URL: $endpoint", e)
+            }
 
         val host = uri.host?.lowercase()
         if (host !in setOf("localhost", "127.0.0.1", "::1")) {
@@ -48,14 +48,14 @@ object FlareSolverrProcessManager {
         if (process?.isAlive != true) {
             process =
                 try {
-                ProcessBuilder(executable.absolutePath)
-                    .directory(executable.parentFile)
-                    .redirectOutput(ProcessBuilder.Redirect.DISCARD)
-                    .redirectError(ProcessBuilder.Redirect.DISCARD)
-                    .start()
-            } catch (e: Exception) {
-                throw IOException("Could not start FlareSolverr: $executablePath", e)
-            }
+                    ProcessBuilder(executable.absolutePath)
+                        .directory(executable.parentFile)
+                        .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                        .redirectError(ProcessBuilder.Redirect.DISCARD)
+                        .start()
+                } catch (e: Exception) {
+                    throw IOException("Could not start FlareSolverr: $executablePath", e)
+                }
         }
 
         val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(STARTUP_TIMEOUT_SECONDS)
