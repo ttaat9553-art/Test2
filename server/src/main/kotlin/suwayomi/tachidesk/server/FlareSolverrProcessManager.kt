@@ -23,7 +23,8 @@ object FlareSolverrProcessManager {
         val endpoint = serverConfig.flareSolverrUrl.value.removeSuffix("/")
         if (isAvailable(endpoint)) return
 
-        val uri = try {
+        val uri =
+            try {
             URI(endpoint)
         } catch (e: Exception) {
             throw IOException("Invalid FlareSolverr URL: $endpoint", e)
@@ -45,7 +46,8 @@ object FlareSolverrProcessManager {
         }
 
         if (process?.isAlive != true) {
-            process = try {
+            process =
+                try {
                 ProcessBuilder(executable.absolutePath)
                     .directory(executable.parentFile)
                     .redirectOutput(ProcessBuilder.Redirect.DISCARD)
