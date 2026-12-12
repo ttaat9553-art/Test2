@@ -94,9 +94,26 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y tree wixl zip unzip
 
+      - name: Determine Windows Installer upgrade version
+        shell: bash
+        run: |
+          latest_preview="$(curl -fsSL https://raw.githubusercontent.com/Suwayomi/Suwayomi-Server-preview/main/index.json | sed -n 's/.*"latest": *"v\\([^"]*\\)".*/\\1/p')"
+          if [ -z "$latest_preview" ]; then
+            echo "Could not determine the latest Suwayomi Preview version" >&2
+            exit 1
+          fi
+          IFS='.' read -r major minor patch <<< "$latest_preview"
+          if [ -z "$major" ] || [ -z "$minor" ] || [ -z "$patch" ]; then
+            echo "Invalid Preview version: $latest_preview" >&2
+            exit 1
+          fi
+          echo "MSI_PRODUCT_VERSION=$major.$minor.$((patch + 1))" >> "$GITHUB_ENV"
+          echo "Latest Preview: $latest_preview; Windows Installer upgrade version: $major.$minor.$((patch + 1))"
+
       - name: Build Windows distribution
         env:
           CI: "true"
+          MSI_PRODUCT_VERSION: ${{ env.MSI_PRODUCT_VERSION }}
         run: |
           mkdir upload
           scripts/bundler.sh -o "$PWD/upload" windows-x64
