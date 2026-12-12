@@ -244,7 +244,7 @@ object WebInterfaceManager {
     private fun getServedWebUIFlavor(): WebUIFlavor =
         WebUIFlavor.from(preferences.getString(SERVED_WEBUI_FLAVOR_KEY, WebUIFlavor.default.uiName)!!)
 
-    private fun isAutoUpdateEnabled(): Boolean = serverConfig.webUIUpdateCheckInterval.value.toInt() > 0
+    private fun isAutoUpdateEnabled(): Boolean = !BuildConfig.USE_CUSTOM_WEBUI && serverConfig.webUIUpdateCheckInterval.value.toInt() > 0
 
     private fun scheduleWebUIUpdateCheck() {
         HAScheduler.descheduleCron(currentUpdateTaskId)
@@ -300,6 +300,12 @@ object WebInterfaceManager {
     }
 
     suspend fun setupWebUI() {
+        if (BuildConfig.USE_CUSTOM_WEBUI) {
+            setupBundledWebUI()
+            serveWebUI()
+            return
+        }
+
         if (serverConfig.webUIFlavor.value == WebUIFlavor.CUSTOM) {
             serveWebUI()
             return
