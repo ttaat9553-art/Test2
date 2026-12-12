@@ -97,7 +97,7 @@ jobs:
       - name: Determine Windows Installer upgrade version
         shell: bash
         run: |
-          latest_preview="$(curl -fsSL https://raw.githubusercontent.com/Suwayomi/Suwayomi-Server-preview/main/index.json | sed -n 's/.*"latest": *"v\\([^"]*\\)".*/\\1/p')"
+          latest_preview="$(curl -fsSL https://raw.githubusercontent.com/Suwayomi/Suwayomi-Server-preview/main/index.json | sed -n 's/.*"latest": *"v\([^"]*\)".*/\1/p')"
           if [ -z "$latest_preview" ]; then
             echo "Could not determine the latest Suwayomi Preview version" >&2
             exit 1
