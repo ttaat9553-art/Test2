@@ -113,6 +113,7 @@ jobs:
       - name: Build Windows distribution
         env:
           CI: "true"
+          GITHUB_TOKEN: ${{ github.token }}
           MSI_PRODUCT_VERSION: ${{ env.MSI_PRODUCT_VERSION }}
         run: |
           mkdir upload
