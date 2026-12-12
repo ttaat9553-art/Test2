@@ -157,6 +157,7 @@ buildConfig {
     buildConfigField("long", "BUILD_TIME", Instant.now().epochSecond.toString())
 
     buildConfigField("String", "WEBUI_TAG", quoteWrap(webUIRevisionTag))
+    buildConfigField("boolean", "USE_CUSTOM_WEBUI", quoteWrap(System.getenv("USE_CUSTOM_WEBUI") == "true").toBoolean().toString())
 
     buildConfigField("String", "GITHUB", quoteWrap("https://github.com/Suwayomi/Suwayomi-Server"))
     buildConfigField("String", "DISCORD", quoteWrap("https://discord.gg/DDZdqZWaHA"))
