@@ -69,6 +69,7 @@ jobs:
       - name: Build server JAR
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          USE_CUSTOM_WEBUI: "true"
         run: ./gradlew ktlintCheck :server:shadowJar --stacktrace
 
       - name: Upload server JAR
