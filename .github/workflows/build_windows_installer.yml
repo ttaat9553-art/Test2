@@ -18,8 +18,39 @@ jobs:
     name: Build modified Suwayomi server JAR
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout branch
+      - name: Checkout server branch
         uses: actions/checkout@v7
+
+      - name: Checkout modified WebUI
+        uses: actions/checkout@v7
+        with:
+          repository: ttaat9553-art/Test3
+          ref: feature/flaresolverr-autostart-path
+          path: webui
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.1.2
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24.20.0
+          cache: pnpm
+          cache-dependency-path: webui/pnpm-lock.yaml
+
+      - name: Build modified WebUI
+        working-directory: webui
+        run: |
+          pnpm build
+          revision="r$(git rev-list --count HEAD)"
+          printf '%s' "$revision" > build/revision
+          cd build
+          zip -9 -r ../../webui-build.zip .
+
+      - name: Bundle modified WebUI into server
+        run: cp webui-build.zip server/src/main/resources/WebUI.zip
 
       - name: Set up JDK
         uses: actions/setup-java@v6
