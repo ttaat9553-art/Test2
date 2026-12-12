@@ -1158,6 +1158,23 @@ class ServerConfig(
         minLength = 1
     )
 
+    val flareSolverrAutoStartEnabled: MutableStateFlow<Boolean> by BooleanSetting(
+        protoNumber = 101,
+        group = SettingGroup.CLOUDFLARE,
+        privacySafe = true,
+        defaultValue = false,
+        description = "Automatically start FlareSolverr when a Cloudflare challenge requires it",
+    )
+
+    val flareSolverrExecutablePath: MutableStateFlow<String> by PathSetting(
+        protoNumber = 102,
+        group = SettingGroup.CLOUDFLARE,
+        privacySafe = false,
+        defaultValue = "",
+        mustExist = true,
+        description = "Path to the FlareSolverr executable (for example, flaresolverr.exe)",
+        excludeFromBackup = true,
+    )
     /** ****************************************************************** **/
     /**                                                                    **/
     /**                          Renamed settings                          **/

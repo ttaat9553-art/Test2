@@ -1,0 +1,161 @@
+name: Build Windows installer
+
+on:
+  push:
+    branches:
+      - feature/auto-start-flaresolverr-ci2
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-installer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build modified Suwayomi server JAR
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout server branch
+        uses: actions/checkout@v7
+
+      - name: Checkout modified WebUI
+        uses: actions/checkout@v7
+        with:
+          repository: ttaat9553-art/Test3
+          ref: feature/flaresolverr-autostart-path
+          path: webui
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.1.2
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24.20.0
+          cache: pnpm
+          cache-dependency-path: webui/pnpm-lock.yaml
+
+      - name: Build modified WebUI
+        working-directory: webui
+        run: |
+          pnpm build
+          revision="r$(git rev-list --count HEAD)"
+          printf '%s' "$revision" > build/revision
+          cd build
+          zip -9 -r ../../webui-build.zip .
+
+      - name: Bundle modified WebUI into server
+        run: cp webui-build.zip server/src/main/resources/WebUI.zip
+
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          java-version: 25
+          distribution: zulu
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Copy CI gradle.properties
+        run: |
+          mkdir -p ~/.gradle
+          cp .github/runner-files/ci-gradle.properties ~/.gradle/gradle.properties
+
+      - name: Build server JAR
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          USE_CUSTOM_WEBUI: "true"
+        run: ./gradlew ktlintCheck :server:shadowJar --stacktrace
+
+      - name: Upload server JAR
+        uses: actions/upload-artifact@v7
+        with:
+          name: server-jar
+          path: server/build/*.jar
+          if-no-files-found: error
+
+  jlink:
+    name: Package Windows Java runtime
+    runs-on: windows-latest
+    steps:
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          java-version: 25
+          distribution: zulu
+
+      - name: Create Windows runtime
+        shell: pwsh
+        run: |
+          jlink --add-modules java.base,java.compiler,java.datatransfer,java.desktop,java.instrument,java.logging,java.management,java.naming,java.prefs,java.scripting,java.se,java.security.jgss,java.security.sasl,java.sql,java.transaction.xa,java.xml,jdk.attach,jdk.crypto.ec,jdk.jdi,jdk.management,jdk.net,jdk.unsupported,jdk.unsupported.desktop,jdk.zipfs,jdk.accessibility --output suwa --strip-debug --no-man-pages --no-header-files --compress=2
+
+      - name: Upload Windows runtime
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-x64-jre
+          path: suwa
+          if-no-files-found: error
+
+  package:
+    name: Create Windows ZIP and MSI installer
+    needs: [build, jlink]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v7
+
+      - name: Download server JAR
+        uses: actions/download-artifact@v8
+        with:
+          name: server-jar
+          path: server/build
+
+      - name: Download Windows runtime
+        uses: actions/download-artifact@v8
+        with:
+          name: windows-x64-jre
+          path: jre
+
+      - name: Install packaging tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tree wixl zip unzip
+
+      - name: Determine Windows Installer upgrade version
+        shell: bash
+        run: |
+          latest_preview="$(curl -fsSL https://raw.githubusercontent.com/Suwayomi/Suwayomi-Server-preview/main/index.json | sed -n 's/.*"latest": *"v\([^"]*\)".*/\1/p')"
+          if [ -z "$latest_preview" ]; then
+            echo "Could not determine the latest Suwayomi Preview version" >&2
+            exit 1
+          fi
+          IFS='.' read -r major minor patch <<< "$latest_preview"
+          if [ -z "$major" ] || [ -z "$minor" ] || [ -z "$patch" ]; then
+            echo "Invalid Preview version: $latest_preview" >&2
+            exit 1
+          fi
+          echo "MSI_PRODUCT_VERSION=$major.$minor.$((patch + 1))" >> "$GITHUB_ENV"
+          echo "Latest Preview: $latest_preview; Windows Installer upgrade version: $major.$minor.$((patch + 1))"
+
+      - name: Build Windows distribution
+        env:
+          CI: "true"
+          GITHUB_TOKEN: ${{ github.token }}
+          MSI_PRODUCT_VERSION: ${{ env.MSI_PRODUCT_VERSION }}
+        run: |
+          mkdir upload
+          scripts/bundler.sh -o "$PWD/upload" windows-x64
+
+      - name: Upload Windows installer and portable bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: Suwayomi-Windows-x64-FlareSolverr-AutoStart
+          path: |
+            upload/*.msi
+            upload/*.zip
+          if-no-files-found: error

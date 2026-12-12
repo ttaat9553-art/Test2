@@ -243,12 +243,17 @@ object CEFManager {
         }
 
         val client = OkHttpClient.Builder().followRedirects(true).build()
+        val githubToken = System.getenv("GITHUB_TOKEN")
         val request =
             Request
                 .Builder()
                 .url("https://api.github.com/repos/JetBrains/JetBrainsRuntime/releases/tags/${BuildConfig.JCEF_JBR_RELEASE}")
-                .addHeader("Content-Type", GithubReleaseTransform.GITHUB_JSON)
-                .build()
+                .addHeader("Accept", GithubReleaseTransform.GITHUB_JSON)
+                .apply {
+                    if (!githubToken.isNullOrBlank()) {
+                        addHeader("Authorization", "Bearer $githubToken")
+                    }
+                }.build()
 
         val downloadUrl =
             client.newCall(request).awaitSuccess().use { response ->

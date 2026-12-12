@@ -25,6 +25,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Buffer
+import suwayomi.tachidesk.server.FlareSolverrProcessManager
 import suwayomi.tachidesk.server.serverConfig
 import suwayomi.tachidesk.server.util.buildSocksProxyUrl
 import uy.kohesive.injekt.injectLazy
@@ -321,6 +322,7 @@ object CFClearance {
         originalRequest: Request,
         onlyCookies: Boolean,
     ): FlareSolverResponse {
+        FlareSolverrProcessManager.ensureAvailable()
         val timeout = serverConfig.flareSolverrTimeout.value.seconds
         val socksProxy = buildSocksProxyUrl()
 

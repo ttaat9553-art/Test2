@@ -326,7 +326,8 @@ make_windows_package() {
   local icon="server/src/main/resources/icon/faviconlogo.ico"
   local arch=${OS##*-}
 
-  wixl -D ProductVersion="$RELEASE_VERSION" -D SourceDir="$RELEASE_NAME" \
+  local msi_product_version="${MSI_PRODUCT_VERSION:-$RELEASE_VERSION}"
+  wixl -D ProductVersion="$msi_product_version" -D SourceDir="$RELEASE_NAME" \
     -D Icon="$icon" --arch "$arch" "scripts/resources/msi/suwayomi-server-$arch.wxs" \
     "$RELEASE_NAME/jre.wxs" "$RELEASE_NAME/electron.wxs" "$RELEASE_NAME/bin.wxs" -o "$RELEASE" || error $LINENO "Windows package build failed" 1
 }

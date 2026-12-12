@@ -98,6 +98,8 @@ jobs:
 
       - name: "Run tests"
         working-directory: master
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           if [ "${{ matrix.database }}" = "POSTGRESQL" ]; then
             ./gradlew test --stacktrace \
